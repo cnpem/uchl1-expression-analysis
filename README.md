@@ -11,37 +11,74 @@ This repository holds two skills:
 | [`expression-analysis`](skills/expression-analysis/SKILL.md) | the analysis itself |
 | [`alphagenome-skills-setup`](skills/alphagenome-skills-setup/SKILL.md) | prepares the computer for it (and for `splicing-analysis`), for researchers who never used a terminal |
 
-## Installation
+## Demo: GBA1
 
-### First time on this computer: the setup skill
+A real session with the skill, on the question "which variants in the GBA1 promoter change predicted expression in
+the substantia nigra and not in the liver?" (the researcher is simulated, from the skill's end-to-end evaluation).
+The agent explores the gene, recommends a window, asks for the window, groups, prediction types and direction, then
+shows how many variants each threshold would keep and lets the researcher choose. In Portuguese, 1:30, no narration;
+click the image to play.
 
-Install the setup skill and ask the agent, for example, "prepare my computer to use expression-analysis":
+[![Demo video: the GBA1 session](https://romulorcruz.github.io/gba1-expression-demo/video/poster.jpg)](https://romulorcruz.github.io/gba1-expression-demo/video/demo_gba1.mp4)
 
-```bash
-npx skills add cnpem/uchl1-expression-analysis --skill alphagenome-skills-setup --copy --agent <app>
-```
+## Installation (local)
 
-with `<app>` the agent app you use: `claude-code`, `antigravity`, `codex`, `cursor`, `gemini-cli` or `opencode`. The
-app only lists skills from its own folder, so the setup skill has to land there; from then on it asks which app
-you use and puts every other skill in that app's folder.
+> **Not distributed yet.** These skills have no public release: `npx skills add <repository>` is not the way to get
+> them. Install them from a local copy of this repository, as below.
 
-It checks what is there and installs each missing piece (uv, Node.js, `expression-analysis`, its dependency
-skills, the terms of use, the AlphaGenome key in the project's `.env`) only after the researcher approves
-that item, then runs `check` and the offline `reproduce`. Details in
-[`skills/alphagenome-skills-setup/SKILL.md`](skills/alphagenome-skills-setup/SKILL.md).
+### 1. Get a copy
 
-### The analysis skill only
+Either clone this repository
 
 ```bash
-npx skills add cnpem/uchl1-expression-analysis --skill expression-analysis
+git clone https://github.com/cnpem/uchl1-expression-analysis.git
 ```
 
-Or copy `skills/expression-analysis` into the folder your agent app reads: `.claude/skills/` for Claude Code,
-`.agents/skills/` for Antigravity, Codex, Cursor, Gemini CLI and OpenCode (or the app's folder in your home).
-A copy kept anywhere else (for example a `.skills/` folder, or `.agents/skills/` when the agent is Claude Code)
-is not listed among the agent's skills, and the agent then answers with the dependency skills alone, choosing
-windows and tissues without the researcher. `expression.py check` warns when the skill is in no agent's folder,
-and the setup skill checks the folder of each agent chosen.
+or download it from the repository page (**Code → Download ZIP**) and unzip it.
+
+### 2. Copy the skills into your project
+
+The agent app only lists skills kept in its own folder inside the project you open with it:
+
+| Agent app | Folder inside your project |
+|---|---|
+| Claude Code | `.claude/skills/` |
+| Antigravity, Codex, Cursor, Gemini CLI, OpenCode | `.agents/skills/` |
+
+Copy both skill folders there. For Claude Code, with the copy in `uchl1-expression-analysis` and your project
+in `my-project`:
+
+Windows (PowerShell):
+
+```powershell
+New-Item -ItemType Directory -Force my-project\.claude\skills
+Copy-Item -Recurse uchl1-expression-analysis\skills\expression-analysis my-project\.claude\skills\
+Copy-Item -Recurse uchl1-expression-analysis\skills\alphagenome-skills-setup my-project\.claude\skills\
+```
+
+macOS / Linux:
+
+```bash
+mkdir -p my-project/.claude/skills
+cp -R uchl1-expression-analysis/skills/expression-analysis uchl1-expression-analysis/skills/alphagenome-skills-setup my-project/.claude/skills/
+```
+
+For the other apps, use `.agents/skills` instead of `.claude/skills`. A copy kept anywhere else (for example a
+`.skills/` folder, or `.agents/skills/` when the agent is Claude Code) is not listed among the agent's skills, and the
+agent then answers with the dependency skills alone, choosing windows and tissues without the researcher.
+`expression.py check` warns when the skill is in no agent's folder.
+
+### 3. Let the setup skill prepare the computer
+
+Open the agent in `my-project` and ask, for example, "prepare my computer to use expression-analysis". The
+`alphagenome-skills-setup` skill checks what is there and installs each missing piece (uv, Node.js, the public
+dependency skills, the terms of use, the AlphaGenome key in the project's `.env`) only after you approve that item,
+then runs `check` and the offline `reproduce`. It finds `expression-analysis` already in place and leaves it as it
+is. Details in [`skills/alphagenome-skills-setup/SKILL.md`](skills/alphagenome-skills-setup/SKILL.md).
+
+### Updating
+
+Get the new copy (`git pull` in the clone, or a new ZIP) and copy the two folders again over the old ones.
 
 ## Prerequisites & Dependencies
 
